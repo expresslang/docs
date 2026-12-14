@@ -22,6 +22,7 @@ The specifications include:
 5004:: *EXPRESS schema manifest* -- Specification for creating a manifest of EXPRESS schemas
 5005:: *EXPRESS changes* -- Specification for documenting changes to the EXPRESS language and its specifications
 5006:: *EXPRESS mapping language* -- Specification for expressing reference paths amongst a set of EXPRESS schemas
+5007:: *EXPRESSdocs publishing framework* -- Specification for the project layout, manifests, template contract, anchor semantics, build/delivery interface, and performance contract of EXPRESSdocs publishing
 
 The directives include:
 
@@ -55,6 +56,9 @@ EXPRESS changes specification
 
 `sources/express-mapping/`:::
 EXPRESS mapping language specification
+
+`sources/expressdocs-framework/`:::
+EXPRESSdocs publishing framework specification
 
 `sources/directive-standardization/`:::
 ELF Directive 101: Standardization and publication

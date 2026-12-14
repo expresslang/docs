@@ -1,0 +1,112 @@
+[[collection-manifest]]
+== Collection manifest contract
+
+=== Site manifest
+
+The top-level site manifest declares the collection manifest(s) (or standalone
+document(s)) to compile and the published collection's identity.
+
+[source,yaml]
+----
+metanorma:
+  source:
+    files:
+      - collection-resources.yml
+  collection:
+    organization: "ISO/TC 184/SC 4/WG 12"
+    name: "ISO 10303 STEP Resources Library"
+----
+
+A conforming implementation shall read `metanorma.source.files` to locate the
+build targets and `metanorma.collection` for site metadata. Where an entry in
+`metanorma.source.files` references a collection manifest, the implementation
+shall run the full schema-discovery and collection pipeline; where it
+references a standalone document (such as a vocabulary part), the
+implementation should compile that document directly.
+
+=== Collection manifest
+
+A top-level collection manifest declares:
+
+`directives`:: build directives including `documents-inline`, `flavor: <id>`,
+and `base-dir: collection` (anchoring document include jails at the collection
+root).
+
+`coverpage`:: optional cover page template (for example `cover-bibdata.html`).
+
+`bibdata`:: collection bibliographic metadata (`title`, `type`, `edition`,
+`docid`, `date`, `ics`, `copyright`, `contributor`).
+
+`format`:: output formats to emit (`html`, `xml`, `presentation`).
+
+`manifest`:: hierarchical tree with `level`, `title`, optional
+`sectionsplit: true`, and `docref` (or `entry`) children.
+
+Sub-collections nest through `file:` references to per-part collection
+manifests (`documents/<part>/collection.yml`):
+
+[source,yaml]
+----
+manifest:
+  level: collection
+  title: STEP Resource Library (SRL)
+  sectionsplit: true
+  docref:
+    - file: documents/iso-10303-41/collection.yml
+    - file: documents/pmi_data_quality/collection.yml
+----
+
+A per-part `collection.yml` pairs the part's root document (`level: document`,
+`fileref: document.adoc`) with its generated schema attachments
+(`level: attachments`, `attachment: true`), referencing both the plain `.exp`
+under `plain_schemas/` and the hyperlinked HTML page under `schema_docs/`:
+
+[source,yaml]
+----
+manifest:
+  level: collection
+  title: ISO Collection
+  docref:
+    - level: document
+      title: Document
+      docref:
+        - fileref: document.adoc
+          identifier: pmi_data_quality
+    - level: attachments
+      title: Attachments
+      docref:
+        - fileref: ../../plain_schemas/modules/pmi_data_quality/arm.exp
+          identifier: pmi_data_quality-arm.exp
+          attachment: true
+        - fileref: ../../schema_docs/Pmi_data_quality_arm/doc_Pmi_data_quality_arm.html
+          identifier: pmi_data_quality-arm.html
+          attachment: true
+----
+
+Document bibliographies reference collection attachments using the
+`repo:(current-metanorma-collection/<identifier>)` target form.
+
+An entry in a collection manifest may carry the boolean flag
+`schemas-only: true` to indicate that only its discovered schemas (and not the
+wrapping part document) are to be compiled and included in the collection.
+
+=== Schema discovery and manifest expansion
+
+Before rendering the collection, a conforming implementation shall:
+
+. traverse the collection manifest tree (recursing into nested `file:`
+  sub-collections) to discover every per-document `schemas.yaml` manifest
+  (per <<ELF5004>>);
+. assemble the unified corpus schema manifest covering all discovered schemas
+  so cross-schema references resolve across documents;
+. expand each `schemas-only: true` entry into `docref` entries pointing at the
+  generated standalone schema pages under `schema_docs/`; and
+. remove raw `schemas-only` source markers from the emitted collection manifest
+  (`collection-output.yaml`) handed to the document-collection renderer.
+
+=== Deterministic manifest identifiers
+
+Where manifest entries omit explicit identifiers, a conforming implementation
+shall assign deterministic, position-derived identifiers (for example UUIDv5
+derived from entry position and path) rather than random values, so repeated
+builds emit byte-identical collection manifests (see <<performance-contract>>).

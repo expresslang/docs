@@ -1,0 +1,18 @@
+
+[bibliography]
+== Normative references
+
+* [[[ELF5001,ELF 5001:2024]]], _Annotated EXPRESS_
+
+* [[[ELF5004,ELF 5004:2024]]], _EXPRESS schema manifest_
+
+* [[[ISO10303-11,ISO 10303-11:2004]]], Industrial automation systems and
+integration — Product data representation and exchange — Part 11: Description
+methods: The EXPRESS language reference manual
+
+* [[[AsciiDoc,AsciiDoc]]], AsciiDoc markup language — https://asciidoc.org
+
+* [[[Liquid,Liquid]]], Liquid template language — https://shopify.github.io/liquid/
+
+* [[[RFC2119,RFC 2119]]], _Key words for use in RFCs to Indicate Requirement
+Levels_ — https://www.rfc-editor.org/info/rfc2119

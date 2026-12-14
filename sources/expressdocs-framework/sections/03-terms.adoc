@@ -1,0 +1,66 @@
+== Terms and definitions
+
+=== EXPRESS
+data modeling language defined in ISO 10303-11 that provides a formal way to
+specify data structures and constraints
+
+[.source]
+<<ISO10303-11>>
+
+=== EXPRESS schema
+named collection of data specifications in EXPRESS language that defines a set
+of entities, types, rules, and other elements for a specific domain or
+application
+
+[.source]
+<<ISO10303-11>>
+
+=== Annotated EXPRESS
+set of rules defined in ELF 5001 that build on the EXPRESS remark tag syntax
+for documentation and description of EXPRESS code
+
+[.source]
+<<ELF5001>>
+
+=== EXPRESSdocs
+publishing framework for Annotated EXPRESS content, specified in this document
+
+=== EXPRESSdocs project
+directory tree organized per <<project-layout>> that contains annotated
+schemas, documents, templates, and the manifests a conforming implementation
+builds
+
+=== conforming implementation
+software that consumes an EXPRESSdocs project and produces the rendered
+document set in accordance with this document
+
+=== site manifest
+top-level manifest of an EXPRESSdocs project that declares the collection
+manifests to build and the identity of the published site
+
+=== collection manifest
+manifest that declares the documents of one buildable collection and the
+express sources they bind
+
+=== schema manifest
+structured document that lists and references multiple EXPRESS schemas and
+their locations
+
+[.source]
+<<ELF5004>>
+
+=== schema-qualified anchor
+anchor of a rendered EXPRESS declaration, composed of the declaring schema
+identifier and the declaration's qualified name
+
+=== express reference
+cross-reference of the form `express:{schema}.{element}` that resolves against
+the schema-qualified anchors of the document set
+
+=== svgmap hotspot binding
+resolution of the ordinal hotspots of an SVG image map onto the live anchors
+of the document set
+
+=== delivery verification
+gate that validates an assembled document set against recorded expectations
+before it is published

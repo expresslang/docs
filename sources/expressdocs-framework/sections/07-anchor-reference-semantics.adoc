@@ -1,0 +1,94 @@
+[[anchor-reference-semantics]]
+== Anchor and reference semantics
+
+=== Schema-qualified declaration anchors
+
+Every rendered EXPRESS declaration shall receive a deterministic,
+schema-qualified anchor so references resolve unambiguously across a
+multi-schema corpus:
+
+* schema: `\[[<schema>]]`
+* top-level declaration (constant, type, entity, subtype constraint, function,
+  procedure, rule): `\[[<schema>.<declaration>]]`
+* nested declaration (attribute, enumeration item, where rule, unique rule,
+  informal proposition, parameter, rule argument):
+  `\[[<schema>.<declaration>.<member>]]`
+
+Standalone schema documentation pages (`schema_docs/`) shall emit declaration
+anchors for every linkable element, including both schema-qualified identifiers
+and intra-schema `entity.attribute` pairs where the hyperlinked listing emits
+bare references.
+
+=== Keyed figure and table anchors
+
+Every `__figure` and `__table` block rendered through templates shall carry a
+unique anchor:
+
+* if the block already begins with an author-supplied block anchor
+  (`\[[custom_id]]`), that explicit anchor shall be preserved and no second
+  anchor shall be stacked above it;
+* otherwise, the template shall generate `\[[<element>.__table]]` (or
+  `\[[<element>.__figure]]`) for the first block of that key on `<element>`,
+  and `\[[<element>.__table2]]`, `\[[<element>.__table3]]`, ... for subsequent
+  blocks of the same key on the same element.
+
+=== Mapping-specification anchors
+
+Where a module renders a mapping specification:
+
+* the first mapping entry for an application entity shall be anchored at
+  `\[[<arm_schema>.<entity>.__mapping]]`;
+* the first mapping entry for an application attribute shall be anchored at
+  `\[[<arm_schema>.<entity>.<attribute>.__mapping]]`;
+* subsequent entries for the same entity or attribute (for example multiple
+  `assertion_to` targets or repeated `ae` entries) shall not re-emit the
+  anchor, preventing duplicate document IDs;
+* placeholder entries whose target path is not a valid XML `NCName` (such as
+  free text containing spaces) shall not emit anchors; and
+* ARM-clause links to mapping anchors shall be emitted only when the target
+  mapping anchor is rendered in the same document.
+
+=== `express:` cross-reference resolution
+
+Cross-references written as `<<express:<schema>.<element>[,display]>>` (per
+<<ELF5001>>) shall resolve against the corpus anchor index according to the
+following rules:
+
+. An exact `<schema>.<element>` match (case-insensitive per EXPRESS identifier
+  rules) resolves to the declaring anchor.
+. A reference naming a long-form schema whose element is declared in a
+  short-form schema in the corpus should canonicalize to the declaring
+  short-form schema identifier.
+. A schema-level reference carrying no `.element` segment shall render as
+  plain text or link to the schema anchor rather than emitting a dead
+  element-level target.
+. An implementation shall provide a referential-closure validation mode that
+  verifies every EXPRESS-internal and prose `express:` reference resolves
+  against the corpus declaration graph.
+
+=== `svgmap` hotspot binding
+
+Standalone schema pages are compiled independently of sibling schemas, leaving
+cross-schema `svgmap` hotspots as unbound ordinals. Before site delivery, a
+conforming implementation shall run an assembly-time hotspot-binding pass that:
+
+. indexes all live anchors across the rendered `schema_docs/` tree;
+. rewrites each unbound `svgmap` ordinal whose target resolves in the index
+  onto the owning schema page (`../<schema>/doc_<schema>.html#<anchor>`);
+. leaves genuinely unresolvable targets intact as ordinals so the delivery
+  verifier surfaces them rather than hiding dead targets; and
+. is idempotent across repeated invocations.
+
+=== URN identity composition
+
+Where a project publishes dereferenceable terminology or schema identifiers
+(for example, Glossarist v3 concepts and registers extracted from schemas),
+URNs shall compose deterministically from a configured base URN:
+
+* schema or declaration resource: `<base>:tech:<schema>[.<element>]`
+* terminology concept: `<base>:term:<concept_id>`
+* register dataset: `<base>`
+
+Every URN emitted into a generated register or concept set shall resolve to
+canonical machine-readable (JSON) and human-readable (HTML) representations at
+a deterministic path derived from the URN.
