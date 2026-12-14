@@ -1,0 +1,59 @@
+[[build-delivery-interface]]
+== Build and delivery interface
+
+=== Build inputs and outputs
+
+A conforming implementation shall provide a build command (either invoked
+directly or dispatched from `metanorma site generate`) consuming a site
+manifest (and its referenced collection and schema manifests) and emitting:
+
+. **Plain schemas** (`plain_schemas/`) — EXPRESS files stripped of tagged
+  annotation blocks, retaining in-body untagged comments and the pre-`SCHEMA`
+  header comment normalized with no leading blank lines before the opening
+  comment and no blank line between the header comment and `SCHEMA`.
+. **Standalone schema documentation** (`schema_docs/`) — hyperlinked schema
+  pages containing the schema's formatted listing (`SCHEMA ... END_SCHEMA;`),
+  declaration anchors, and EXPRESS-G figures.
+. **Rendered collection site** (`_site/` or configured output directory) —
+  HTML, XML, and any configured output formats for every document in the
+  collection manifest, together with site navigation indexes and schema
+  attachments.
+
+=== Staged and sharded execution
+
+For large corpora whose combined collection render exceeds single-process
+memory budgets, a conforming implementation should support a staged build mode
+in which:
+
+* individual member documents render in isolated worker processes (bounded
+  batch size and configurable worker count) into a shared staging store;
+* staging and reinflation may be partitioned across disjoint shards (`INDEX/TOTAL`),
+  shard exclusions, and single-member isolation (`--staged-shard-isolate` or
+  equivalent) for incremental iteration and parallel CI execution; and
+* final assembly merges the staged outputs, binds `svgmap` hotspots, and
+  resolves cross-page fragment links.
+
+=== Delivery verification and expectations
+
+A conforming implementation shall provide a delivery verification command that
+audits an assembled site against a declarative expectations manifest and exits
+with a non-zero status on any breach. Verification checks shall include:
+
+* site shape (minimum section pages, exact or minimum index pages, schema
+  attachments, and schema documentation pages);
+* link integrity (broken internal links, missing EXPRESS targets, and
+  unresolved `express:` references);
+* `svgmap` hotspot census (minimum live hotspots and maximum broken hotspots);
+* content hygiene (maximum literal AsciiDoc leaks outside source listings,
+  maximum build-directory path references, maximum incomplete listings,
+  maximum missing schema remarks, and maximum keyed remark tags inside source
+  listings); and
+* fault isolation (an external parser failure on one artifact shall be recorded
+  as a counted finding rather than crashing the verification run).
+
+=== Build provenance
+
+An implementation may emit a machine-readable provenance manifest recording
+cryptographic digests (SHA-256) of all build inputs and emitted outputs
+together with toolchain versions, verifiable independently and optionally
+signable.

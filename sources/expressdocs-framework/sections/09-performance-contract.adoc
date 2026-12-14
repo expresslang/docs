@@ -1,0 +1,60 @@
+[[performance-contract]]
+== Performance and determinism contract
+
+=== General
+
+Large EXPRESS corpora — such as ISO 10303 with hundreds of documents and
+thousands of schemas — require predictable build-time scaling and trustworthy
+incremental rebuilds. This clause defines normative build-time requirements so
+an authoring community adopting EXPRESSdocs can expect corpus-scale builds to
+remain bounded and reproducible across implementations.
+
+=== PERF-1: Compiled-template cache
+
+An implementation shall compile authoring templates once per process so that
+rendering _N_ documents performs _O_(1) template compilations rather than _O_(_N_).
+
+NOTE: Re-parsing Liquid template files on every rendered document introduces
+measurable overhead on corpora of 1,000 or more documents. Caching parsed
+template objects keyed by template path and content digest (or modification
+token) eliminates redundant parsing without changing rendered output.
+
+=== PERF-2: Content-addressed parse and render caches
+
+When caching is enabled, repeated renders of unchanged inputs shall be skipped.
+Cache keys shall compose input content digests with all relevant toolchain
+versions (parser, renderer, and engine versions) so that a cache hit is
+semantically equivalent to a fresh computation.
+
+Specifically:
+
+* parsed EXPRESS schema models and generated plain `.exp` outputs shall be
+  keyed on source bytes plus parser and engine versions;
+* per-schema rendered documentation shall be keyed on rendered template input,
+  schema source, configuration, and render toolchain versions; and
+* site-level freshness tracking shall key all authored inputs under the project
+  root (excluding generated output trees and caches) plus the render toolchain,
+  skipping re-rendering when nothing has changed.
+
+=== PERF-3: Byte-identical determinism
+
+Identical inputs and identical toolchain versions shall produce byte-identical
+outputs across repeated builds, including:
+
+* generated manifest identifiers (no random UUIDs in emitted collection
+  manifests);
+* root element markers and internal document identifiers;
+* generated figures, listings, and RDF/OWL or archive projections; and
+* absence of wall-clock timestamps in canonical outputs (implementations shall
+  either honour `SOURCE_DATE_EPOCH` or strip wall-clock render stamps from
+  canonicalized outputs).
+
+Byte-identical determinism is the invariant that makes content-addressed caches
+and golden-output comparisons sound.
+
+=== PERF-4: Bounded memory and parallel execution
+
+An implementation should parallelize independent per-schema work (such as
+schema parsing and plain-schema export) across a bounded worker pool and should
+isolate per-document renders in bounded-memory worker processes for large
+collections so peak memory stays bounded independent of total corpus size.

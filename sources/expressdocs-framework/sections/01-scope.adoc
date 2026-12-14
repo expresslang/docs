@@ -1,0 +1,38 @@
+== Scope
+
+This document specifies EXPRESSdocs, the publishing framework for Annotated
+EXPRESS content. EXPRESSdocs defines the contract between an authoring project
+and a conforming build implementation: the project layout, the collection
+manifest, the template surface, the anchor and reference semantics, the build
+and delivery interface, and the build-time behaviour that makes delivery
+trustworthy.
+
+This document:
+
+* defines the directory conventions of an EXPRESSdocs project;
+
+* specifies the site manifest and collection manifest that declare what an
+  implementation builds;
+
+* specifies the template surface an implementation honours to render each
+  EXPRESS construct;
+
+* specifies the anchor and reference semantics of the rendered document set,
+  including schema-qualified declaration anchors, `express:` cross-references,
+  svgmap hotspot binding, and URN composition;
+
+* specifies the build and delivery interface of a conforming implementation,
+  including its inputs, outputs, and delivery verification; and
+
+* specifies the performance contract of a conforming implementation,
+  including cache and determinism requirements.
+
+This document does not define:
+
+* the content syntax of annotated EXPRESS (ELF 5001);
+
+* the schema manifest format (ELF 5004);
+
+* the changes model (ELF 5005); or
+
+* the mapping language (ELF 5006).

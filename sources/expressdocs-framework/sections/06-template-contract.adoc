@@ -1,0 +1,135 @@
+[[template-contract]]
+== Template contract
+
+=== General
+
+EXPRESSdocs separates EXPRESS parsing from document layout through templates
+written in <<Liquid>> (or an equivalent template engine exposing the same data
+surface) invoked from Metanorma document macros. An implementation shall parse
+each Annotated EXPRESS schema into a structured object model and evaluate the
+project's templates against that model.
+
+=== Document attributes and template macros
+
+A root `document.adoc` declares its schema index via the document attribute:
+
+[source,asciidoc]
+----
+:lutaml-express-index: schemas; schemas.yaml;
+----
+
+(or pointing to a collection-wide manifest such as `../../schemas-srl.yml;`
+with an optional `cache=<path>` parameter so cross-schema links resolve across
+parts).
+
+A conforming implementation shall support the following block macros in
+documents and templates:
+
+`[lutaml_express, <index>, <var>, config_yaml=schemas.yaml, include_path=../../]`::
+evaluates a Liquid template against the named EXPRESS index, binding `<var>`
+(commonly `repo` or `context`, carrying all indexed schemas in `<var>.schemas`)
+and `ordered_schemas` (the schemas selected by `config_yaml` in declared order).
+
+`[lutaml, <index>, <var>]`::
+evaluates a Liquid template against the named EXPRESS index without a
+`config_yaml` subset filter (used, for example, for schema object identifier
+annexes).
+
+`[data2text, context=schemas.yaml, ...]`::
+evaluates a Liquid template against one or more YAML/JSON data files
+(such as `schemas.yaml` and `changes.yaml`), used for bibliography attachment
+cross-references and change-history annexes.
+
+=== Required Liquid filters and scoping
+
+In addition to standard <<Liquid>> 5.x filters, a conforming implementation
+shall provide the following custom filters to templates:
+
+`file_exist`:: returns true if the given file path exists (accepting an
+optional base directory argument).
+
+`loadfile`:: loads and parses a YAML or structured data file into Liquid
+objects (accepting an optional base directory argument).
+
+`replace_regex`:: performs regular-expression string replacement.
+
+NOTE: In <<Liquid>> 5.x, `render` tags execute partials in isolated subcontexts
+that do not inherit root-level assigns (such as `docfile_directory`). Templates
+that load sibling files inside rendered partials shall derive sibling paths
+from `schema.file` or forward the base directory explicitly.
+
+=== Exposed schema object model
+
+For every parsed schema, a conforming implementation shall expose at least the
+following properties to templates:
+
+Schema:: `id`, `file`, `version` (carrying `value` for the ASN.1 object
+identifier), `remarks`, `remark_items`, `untagged_remarks`, `interfaces`,
+`constants`, `types`, `entities`, `subtype_constraints`, `functions`,
+`procedures`, `rules`, `source`, and hyperlinked source listing faces
+(including `formatted_hyperlinked_adoc_listing` for standalone schema pages).
+
+Type:: `id`, `_class`, `remarks`, `remark_items`, `underlying_type` (with
+enumeration `items` and select options), `where_rules`,
+`informal_propositions`, `source`.
+
+Entity:: `id`, `_class`, `remarks`, `remark_items`, `subtype_of`, `attributes`
+(explicit, derived, and inverse, each with `id`, `remarks`, `remark_items`,
+`untagged_remarks`), `where_rules`, `unique_rules`, `informal_propositions`,
+`source`.
+
+Subtype constraint:: `id`, `remarks`, `remark_items`, `applies_to`, `source`.
+
+Function and procedure:: `id`, `_class`, `remarks`, `remark_items`,
+`parameters`, `variables`, `source`.
+
+Rule:: `id`, `_class`, `remarks`, `remark_items`, `applies_to` (whose
+descriptions attach as argument remark items matched case-insensitively against
+`applies_to`), `where_rules`, `variables`, `source`.
+
+Constant:: `id`, `remarks`, `remark_items`, `source`.
+
+=== Keyed remark items
+
+Per <<ELF5001>>, tagged annotations keyed with a double-underscore suffix
+attach to their owning EXPRESS element as `remark_items` with `id` equal to
+the trailing segment. A conforming implementation and template family shall
+support:
+
+* `__note` — rendered as document note blocks;
+* `__example` — rendered as document example blocks;
+* `__figure` — rendered as AsciiDoc figure blocks as written;
+* `__table` — rendered as AsciiDoc table blocks as written;
+* `__fund_cons` — rendered as the schema's fundamental concepts subsection; and
+* `__expressg` — rendered as EXPRESS-G diagram figures and `svgmap` blocks.
+
+Keyed items (`__note`, `__example`, `__figure`, `__table`, and function return
+items `return`/`RETURN`/`RETURNS`) shall not be emitted as ordinary attribute,
+argument, or proposition definitions, nor shall raw keyed annotation tags
+(`(*"..." ... *)`) leak into plain schema listings.
+
+=== Source listing blocks and plain schema face
+
+When emitting an EXPRESS listing block in AsciiDoc:
+
+* the listing fence length shall be computed from the listing content so that
+  dash runs (`--`, `----`, etc.) inside remarks cannot prematurely terminate
+  the source block;
+* plain schema listings shall omit tagged annotation blocks (`(*"..." ... *)`)
+  while preserving untagged EXPRESS comments (`(* ... *)` and `-- ...`); and
+* EXPRESS-G diagram figures attached via `__expressg` shall be staged outside
+  the source block with document-relative image paths that contain no absolute
+  build-directory path.
+
+=== Sibling-file resolution and mapping specifications
+
+Templates that load sibling structured data alongside a schema — such as
+change histories (`arm.changes.yaml`, `mim.changes.yaml`,
+`mapping.changes.yaml`) or module mapping specifications (`mapping.yaml`) —
+shall resolve those files from the schema's own file path (or an explicitly
+forwarded document directory), never from the process working directory.
+
+Where a module document renders both an ARM schema and its paired MIM schema
+and a `mapping.yaml` is present, templates should emit mapping subclauses in
+the MIM clause and link mapped ARM entities and attributes to their mapping
+subclauses (see <<anchor-reference-semantics>>).

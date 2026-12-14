@@ -1,0 +1,71 @@
+[[conformance]]
+== Conformance criteria
+
+=== Conformance classes
+
+An implementation may claim conformance to one or more of the following classes:
+
+* **Class 1 — Core Conformance**: project layout, collection manifest handling,
+  template contract, anchor and reference semantics, build outputs, and
+  byte-identical determinism.
+* **Class 2 — Delivery and Verification Conformance**: all Class 1 requirements
+  plus `svgmap` hotspot binding, staged/assembled delivery, and
+  expectations-gated delivery verification.
+* **Class 3 — Scale and Performance Conformance**: all Class 1 requirements
+  plus the compiled-template cache, content-addressed parse/render caches, and
+  bounded-memory parallel/staged execution.
+
+=== Requirement summary
+
+.EXPRESSdocs conformance requirements
+[cols="1,2,3,1",options="header"]
+|===
+|ID |Area |Requirement |Class
+
+|REQ-LAY-1 |Project layout |Source trees are treated as read-only; derived outputs go to separate output locations |Core
+|REQ-LAY-2 |Project layout |All relative paths resolve against owning manifest/document/schema, independent of working directory |Core
+|REQ-LAY-3 |Project layout |Supports configurable schema profiles (classification and naming) |Core
+
+|REQ-MAN-1 |Manifests |Reads site manifest (`metanorma.source.files`) and collection manifest tree |Core
+|REQ-MAN-2 |Manifests |Discovers `schemas.yaml` / `schemas-only` nodes and emits unified ELF 5004 manifest |Core
+|REQ-MAN-3 |Manifests |Expands `schemas-only` nodes into `schema_docs/` docrefs and removes raw markers before collection render |Core
+|REQ-MAN-4 |Manifests |Assigns deterministic identifiers to unnamed manifest entries |Core
+
+|REQ-TPL-1 |Templates |Exposes full EXPRESS schema object model to templates |Core
+|REQ-TPL-2 |Templates |Renders keyed remarks (`__note`, `__example`, `__figure`, `__table`, `__fund_cons`, `__expressg`) without leaking raw tags into listings |Core
+|REQ-TPL-3 |Templates |Computes listing fences from content and preserves untagged comments in plain listings |Core
+|REQ-TPL-4 |Templates |Stages EXPRESS-G figures without build-directory path leakage |Core
+|REQ-TPL-5 |Templates |Resolves sibling template data (`mapping.yaml`, `*.changes.yaml`) independently of working directory |Core
+
+|REQ-ANC-1 |Anchors |Emits schema-qualified declaration anchors across documents and `schema_docs/` |Core
+|REQ-ANC-2 |Anchors |Emits deterministic `<element>.__table`/`__figure` anchors while preserving explicit author block anchors |Core
+|REQ-ANC-3 |Anchors |Emits unique first-occurrence `.__mapping` anchors and guards ARM mapping icons against missing targets |Core
+|REQ-ANC-4 |Anchors |Resolves `express:` cross-references (case-insensitive, short-form canonicalization) and provides referential closure validation |Core
+|REQ-ANC-5 |Anchors |Binds cross-schema `svgmap` hotspots idempotently against the site anchor index |Delivery
+|REQ-ANC-6 |Anchors |Composes deterministic URNs (`tech:`, `term:`, dataset) resolvable to JSON and HTML |Delivery
+
+|REQ-BLD-1 |Build |Emits normalized `plain_schemas/` (header remark starts at line 1, no blank line before `SCHEMA`) |Core
+|REQ-BLD-2 |Build |Emits hyperlinked `schema_docs/` containing formatted listings and anchors |Core
+|REQ-BLD-3 |Build |Renders complete collection site with positive content integrity (listings and tables present) |Core
+
+|REQ-DEL-1 |Delivery |Provides delivery verification gated against declarative expectations with non-zero exit on breach |Delivery
+|REQ-DEL-2 |Delivery |Fault-isolates external parser failures during verification as counted findings |Delivery
+|REQ-DEL-3 |Delivery |Supports staged/sharded build and assembly for large corpora |Delivery
+
+|REQ-PRF-1 |Performance |Compiles authoring templates once per process (_O_(1) compilations for _N_ documents) |Scale
+|REQ-PRF-2 |Performance |Content-addressed parse, per-schema render, and site freshness caches keyed on inputs + toolchain versions |Scale
+|REQ-PRF-3 |Performance |Byte-identical deterministic builds across repeated runs (canonical IDs, no wall-clock stamps) |Core
+|REQ-PRF-4 |Performance |Parallel per-schema export and memory-bounded staged worker processes |Scale
+|===
+
+=== Conformance declaration
+
+A conforming implementation shall publish a conformance statement specifying:
+
+. the identifier and edition of this specification (`ELF 5007:2026`);
+. the conformance class(es) claimed (Core, Delivery and Verification, Scale and
+  Performance);
+. the reference corpus or test suite used to verify conformance (such as
+  `metanorma/mn-samples-expressdocs` or ISO 10303); and
+. any known exceptions or partial-conformance gaps, each linked to a tracking
+  issue.

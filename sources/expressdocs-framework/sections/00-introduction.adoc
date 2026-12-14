@@ -1,0 +1,30 @@
+== Introduction
+
+ELF 5001 (Annotated EXPRESS) standardizes the *content* of annotated EXPRESS
+documentation: the remark types, the content syntax, and their usage. It does
+not standardize how that content is *published* — how an author's project is
+organized, how documents declare which schemas they present, how the rendered
+pages cross-reference one another, or what a tool has to do to turn a project
+into a delivered document set.
+
+That publishing framework exists today only implicitly. It is realized by the
+reference implementation guide and template family of the EXPRESSdocs reference
+project (metanorma/annotated-express), by conforming build engines — the first
+of which is Ribose's suma, in production use by ISO/TC 184/SC 4 for the ISO
+10303 corpus — and by the EXPRESSdocs sample project
+(metanorma/mn-samples-expressdocs).
+
+This document draws the line around that framework as an implementation-neutral
+contract, so that:
+
+* a user with STEP schemas can author according to EXPRESSdocs and build with
+  any conforming implementation;
+* an implementer can build a conforming engine without reverse-engineering an
+  existing one;
+* the companion ELF specifications (schema manifest, changes model, mapping
+  language) each define one data format, while this document defines how a
+  project composes them into a published document set.
+
+The contract is deliberately drawn *from* existing practice: every normative
+requirement in this document is exercised by the reference implementation and
+gated in production use.

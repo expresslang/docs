@@ -1,0 +1,49 @@
+= EXPRESSdocs publishing framework
+:docnumber: 5007
+:edition: 1
+:copyright-year: 2026
+:revdate: 2026-12-14
+:language: en
+:title-main-en: EXPRESSdocs publishing framework
+:doctype: standard
+:technical-committee: EXPRESS
+:imagesdir: images
+:mn-document-class: elf
+:mn-output-extensions: xml,html,doc,pdf,rxl
+:fullname: Ronald Tse
+:surname: Tse
+:givenname: Ronald
+:affiliation: EXPRESS Language Foundation
+:fullname_2: Thomas Thurman
+:surname_2: Thurman
+:givenname_2: Thomas
+:affiliation_2: EXPRESS Language Foundation
+:docidentifier: ELF 5007:2026
+:data-uri-image:
+:local-cache-only:
+
+include::sections/00-foreword.adoc[]
+
+include::sections/00-introduction.adoc[]
+
+include::sections/01-scope.adoc[]
+
+include::sections/02-normrefs.adoc[]
+
+include::sections/03-terms.adoc[]
+
+include::sections/04-project-layout.adoc[]
+
+include::sections/05-collection-manifest.adoc[]
+
+include::sections/06-template-contract.adoc[]
+
+include::sections/07-anchor-reference-semantics.adoc[]
+
+include::sections/08-build-delivery-interface.adoc[]
+
+include::sections/09-performance-contract.adoc[]
+
+include::sections/10-conformance.adoc[]
+
+include::sections/az-bibliography.adoc[]

@@ -1,0 +1,30 @@
+[bibliography]
+== Bibliography
+
+* [[[ELF5002,ELF 5002:2025]]], _EXPRESS language pretty print format_
+
+* [[[ELF5003,ELF 5003:2025]]], _Migration of EXPRESS documentation to EXPRESSdocs_
+
+* [[[ELF5005,ELF 5005:2025]]], _EXPRESS changes model (in YAML)_
+
+* [[[ELF5006,ELF 5006:2025]]], _EXPRESS mapping language specification_
+
+* [[[ISO10303-1,ISO 10303-1:2024]]], _Industrial automation systems and
+integration — Product data representation and exchange — Part 1: Overview and
+fundamental principles_
+
+* [[[ISO10303-2,ISO 10303-2]]], _Industrial automation systems and integration
+— Product data representation and exchange — Part 2: Vocabulary_
+
+* [[[Metanorma,Metanorma]]], Metanorma framework for standards documents —
+https://www.metanorma.org
+
+* [[[Suma,Suma]]], Ribose Suma: EXPRESS schema publishing engine —
+https://github.com/metanorma/suma
+
+* [[[AnnotatedExpress,metanorma/annotated-express]]], Annotated EXPRESS
+reference templates and implementation guide —
+https://github.com/metanorma/annotated-express
+
+* [[[SamplesExpressdocs,metanorma/mn-samples-expressdocs]]], EXPRESSdocs sample
+project — https://github.com/metanorma/mn-samples-expressdocs

@@ -1,0 +1,97 @@
+[[project-layout]]
+== Project layout
+
+=== General
+
+An EXPRESSdocs project separates authored inputs from generated outputs and
+declares its buildable surfaces through manifests. A conforming implementation
+shall treat all source directories as read-only and shall write derived outputs
+only to declared output locations.
+
+=== Directory conventions
+
+An EXPRESSdocs project shall be organized under a project root containing:
+
+* one or more top-level site manifests (`metanorma.yml` or named variants such
+  as `metanorma-srl.yml`, `metanorma-smol.yml`, `metanorma-part2.yml`);
+* one or more collection manifests (`collection*.yml`) referenced by the site
+  manifest, plus optional site cover templates (`cover.html`,
+  `cover-bibdata.html`) and expectations manifests (`*-expectations.yaml`);
+* a schema tree (`schemas/`) organized by category (such as
+  `schemas/resources/<schema>/`, `schemas/modules/<module>/`, and
+  `schemas/business_object_models/<bom>/`, or another profile-defined layout)
+  holding Annotated EXPRESS files (`.exp`) per <<ELF5001>> and their sibling
+  artifacts;
+* an optional STEPmod-layout mirror (`data/`) mirroring `schemas/` for external
+  schema-comparison tools that expect a STEPmod directory layout (such as
+  `eengine -stepmod`);
+* a document tree (`documents/<part>/`) holding each publishable part's
+  documents, manifests, and sections; and
+* a template tree (`templates/`) holding the Liquid templates, AsciiDoc annex
+  includes, and shared static assets (such as diagram and mapping link icons).
+
+Within `schemas/`, sibling artifacts alongside `.exp` files follow category
+conventions:
+
+Resource schema (`schemas/resources/<schema>/`):: `<schema>.exp`, optional
+`<schema>.changes.yaml` (ELF 5005), and optional EXPRESS-G diagrams
+(`<schema>expg<N>.svg`).
+
+Application module (`schemas/modules/<module>/`):: `arm.exp`, `mim.exp`,
+optional long-form schemas (`arm_lf.exp`, `mim_lf.exp`), `mapping.yaml`
+(ELF 5006), optional change histories (`arm.changes.yaml`, `mim.changes.yaml`,
+`mapping.changes.yaml`), and EXPRESS-G diagrams (`armexpg<N>.svg`,
+`mimexpg<N>.svg`, optional `aamidef<N>.svg`).
+
+Business object model (`schemas/business_object_models/<bom>/`):: `bom.exp`
+and optional EXPRESS-G diagrams (`bomexpg<N>.svg`).
+
+Within `documents/<part>/`, a publishable part contains:
+
+* `document.adoc` — root Metanorma AsciiDoc document declaring the
+  `:lutaml-express-index:` attribute, `:imagesdir: images`, and `include::`
+  directives referencing `sections/` and `../../templates/`;
+* `schemas.yaml` — per-document schema manifest per <<ELF5004>>;
+* `collection.yml` — per-part collection manifest pairing `document.adoc` with
+  its generated schema attachments;
+* `sections/` — authored document prose (foreword, introduction, scope,
+  normative references, terms, usage guide, bibliography);
+* `images/` — document-local figures;
+* optional `cover.html`, `changes.yaml`, and (for modules) diagram index files
+  (`express-g-diagrams-arm.yaml`, `express-g-diagrams-mim.yaml`); and
+* for vocabulary parts (such as ISO 10303-2), a generated Glossarist dataset
+  (`dataset/concepts/`, `dataset/register.yaml`, `glossarist.yaml`).
+
+A conforming implementation shall emit derived outputs into separate generated
+locations outside the authored source trees:
+
+`plain_schemas/`:: plain EXPRESS schemas stripped of tagged annotation blocks,
+preserving directory structure beneath category folders
+(`plain_schemas/<category>/<name>/<file>.exp`).
+
+`schema_docs/`:: standalone hyperlinked schema documentation pages
+(`schema_docs/<schema_id>/doc_<schema_id>.html` and companion XML) generated
+for each discovered schema.
+
+`collection-output.yaml`:: the expanded, canonicalized collection manifest
+handed to the collection renderer.
+
+`_site/` (or configured output directory):: the assembled collection site
+containing rendered documents, index pages, and attachments.
+
+=== Path resolution and working-directory independence
+
+All relative paths in manifests, documents, and templates shall resolve against
+the owning manifest's directory, the document's directory, or the schema's own
+file path — never against the process working directory. Collection manifests
+should declare the `base-dir: collection` directive so document include jails
+anchor at the collection root. Identical builds invoked from any working
+directory shall resolve the same source files and produce the same outputs.
+
+=== Schema profiles
+
+A project may declare a schema profile defining how schema identifiers and file
+paths classify into categories (for example `iso10303`, `generic`, or `ifc`),
+how identifiers map to display names, and how categories order in generated
+registers and exports. Where no profile is specified, an implementation should
+default to a documented profile or a profile-neutral standalone classification.
